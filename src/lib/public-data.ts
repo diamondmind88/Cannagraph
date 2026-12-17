@@ -10,6 +10,20 @@ export async function getPublicStats() { const supabase = await createSupabaseSe
 export async function getPublicEntities(entityType:"cultivar"|"breeder",limit=24){const supabase=await createSupabaseServerClient();const{data,error}=await supabase.from("entities").select("id, public_id, canonical_name, entity_type, slug, description, published_at").eq("entity_type",entityType).order("canonical_name").limit(limit);if(error)throw error;return data.map(mapEntity);}
 export async function getPublicEntityBySlug(entityType:"cultivar"|"breeder",slug:string){const supabase=await createSupabaseServerClient();const{data,error}=await supabase.from("entities").select("id, public_id, canonical_name, entity_type, slug, description, published_at").eq("entity_type",entityType).eq("slug",slug).maybeSingle();if(error)throw error;return data?mapEntity(data):null;}
 
+export async function getPublishedEntityByPublicId(publicId: string) {
+  if (!/^CNG-(CUL|BRE|CUT|PHE|POP|ORG)-[0-9]{8}$/.test(publicId)) return null;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("entities")
+    .select("id, public_id, canonical_name, entity_type, slug, description, published_at")
+    .eq("public_id", publicId)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapEntity(data) : null;
+}
+
 export async function getPublicCultivarResearch(slug:string){
  const supabase=await createSupabaseServerClient(); const entity=await getPublicEntityBySlug("cultivar",slug); if(!entity)return null;
  const [cultivar,names,claims,lineage,descendants]=await Promise.all([
