@@ -1,0 +1,19 @@
+.stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 52% 35%,#273e31 0%,#14211d 38%,#0d1412 76%);overflow:hidden;border:1px solid #685d46;border-radius:12px;}
+.ambient{transform-origin:center;animation:breathe 9s ease-in-out infinite alternate;}
+.plant{transform-origin:180px 460px;animation:sway 11s ease-in-out infinite alternate;}
+.grow{stroke-dasharray:1;stroke-dashoffset:1;animation:extend 1.25s cubic-bezier(.22,.65,.28,1) forwards;}
+.leaf{transform-box:fill-box;transform-origin:center;animation:unfurl 1.4s ease-out both;}
+.bud{transform-box:fill-box;transform-origin:center;animation:bloom 1.2s ease-out both;}
+.pulse{transform-box:fill-box;transform-origin:center;animation:breathe 6s ease-in-out infinite alternate;}
+.particle{animation:drift 13s ease-in-out infinite alternate;}
+.enter{animation:reveal .85s ease-out both;}
+.paused .ambient,.paused .plant,.paused .pulse,.paused .particle{animation-play-state:paused;}
+.paused .grow,.paused .leaf,.paused .bud,.paused .enter{animation:none;stroke-dashoffset:0;opacity:1;transform:none;}
+@keyframes extend{to{stroke-dashoffset:0}}
+@keyframes unfurl{from{opacity:0;transform:scale(.2) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bloom{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@keyframes breathe{from{opacity:.45}to{opacity:.85}}
+@keyframes drift{from{opacity:.14;transform:translateY(0)}to{opacity:.44;transform:translateY(-15px)}}
+@keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ambient,.plant,.pulse,.particle,.grow,.leaf,.bud,.enter{animation:none!important;stroke-dashoffset:0!important;opacity:1;transform:none;}}
