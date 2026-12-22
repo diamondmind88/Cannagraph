@@ -691,6 +691,24 @@ export type Database = {
           },
         ]
       }
+      media_subjects: {
+        Row: { id: string; candidate_id: string | null; entity_id: string | null; title: string; priority: number; research_note: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      media_references: {
+        Row: { id: string; subject_id: string; source_url: string; media_hint: string; creator_hint: string | null; rights_hint: string | null; provenance_note: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      media_verifications: {
+        Row: { id: string; reviewer_id: string; created_at: string; reference_id: string; request_id: string; verdict: string; media_kind: string; asset_url: string; asset_sha256: string; photographer: string; identity_evidence: string; rights_basis: string; rights_evidence: string; source_inspected: boolean; authentic_photo: boolean; exact_identity: boolean; single_cultivar: boolean; note: string }
+        Insert: { reference_id: string; request_id: string; verdict: string; media_kind: string; asset_url: string; asset_sha256: string; photographer: string; identity_evidence: string; rights_basis: string; rights_evidence: string; source_inspected: boolean; authentic_photo: boolean; exact_identity: boolean; single_cultivar: boolean; note: string }
+        Update: never
+        Relationships: []
+      }
       publication_manifests: {
         Row: { id: string; proposal_id: string; version: number; snapshot: Json; snapshot_hash: string; created_at: string }
         Insert: never
@@ -1534,7 +1552,10 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      media_publication_gate: {
+        Row: { subject_id: string; candidate_id: string | null; entity_id: string | null; title: string; priority: number; reference_count: number; flower_verified: boolean; resin_verified: boolean; media_gate_passed: boolean }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
