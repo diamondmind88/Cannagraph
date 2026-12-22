@@ -691,6 +691,12 @@ export type Database = {
           },
         ]
       }
+      volume_reader_entries: {
+        Row: { id: string; edition: string; entry_no: number; chapter: string; title: string; subject_id: string; manuscript: string; manuscript_sha256: string; photo_priority: boolean; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       media_subjects: {
         Row: { id: string; candidate_id: string | null; entity_id: string | null; title: string; priority: number; research_note: string; created_at: string }
         Insert: never
