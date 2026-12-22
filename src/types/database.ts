@@ -691,6 +691,12 @@ export type Database = {
           },
         ]
       }
+      restoration_archive: {
+        Row: { id: string; slot: number; reference_id: string; editor_id: string; original_sha256: string; derivative_sha256: string; original_mime: string; original_bytes: number; derivative_bytes: number; manifest: Json; created_at: string }
+        Insert: { id?: string; slot: number; reference_id: string; original_sha256: string; derivative_sha256: string; original_mime: string; original_bytes: number; derivative_bytes: number; manifest: Json }
+        Update: never
+        Relationships: []
+      }
       volume_reader_entries: {
         Row: { id: string; edition: string; entry_no: number; chapter: string; title: string; subject_id: string; manuscript: string; manuscript_sha256: string; photo_priority: boolean; created_at: string }
         Insert: never
