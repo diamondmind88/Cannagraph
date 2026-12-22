@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { entityHref } from "@/lib/entity-navigation";
 import { getPublishedEntityByPublicId, getPublicCultivarResearch, getPublicEntities } from "@/lib/public-data";
 
@@ -6,6 +7,49 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Living Cannabis Encyclopedia", description: "An editorial prototype of Cannagraph's living botanical archive." };
 
 const featuredId = "CNG-CUL-00000003";
+
+const plates = {
+  flower: {
+    src: "https://upload.wikimedia.org/wikipedia/commons/0/05/Sativa.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Sativa.jpg",
+    alt: "Close-up of a cannabis flower identified by its photographer as Super Silver Haze",
+    width: 1131, height: 1290,
+    credit: "Psychonaught · 2009 · Public domain",
+    context: "Photographer-reported Super Silver Haze; exact seed-line identity is not independently authenticated.",
+  },
+  trichomes: {
+    src: "https://upload.wikimedia.org/wikipedia/commons/0/02/Super_silver_haze_trichomes.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Super_silver_haze_trichomes.jpg",
+    alt: "Microscope photograph of cannabis glandular trichomes",
+    width: 2592, height: 1944,
+    credit: "Rikva · October 3, 2009 · Public domain",
+    context: "Photographer-reported Super Silver Haze. Magnification and seed-line identity have not been independently verified.",
+  },
+  heritage: {
+    src: "https://upload.wikimedia.org/wikipedia/commons/7/79/Cannabis_sativa_Koehler_drawing.jpg",
+    source: "https://commons.wikimedia.org/wiki/File:Cannabis_sativa_Koehler_drawing.jpg",
+    alt: "Historical botanical illustration of Cannabis sativa with anatomical details",
+    width: 1816, height: 2177,
+    credit: "Walther Otto Müller · Köhler’s medicinal plants, 1887 · Public domain",
+    context: "Historical species-level illustration, not a cultivar portrait. The source scan has previously been retouched for contrast and sharpness.",
+  },
+} as const;
+
+type Plate = (typeof plates)[keyof typeof plates];
+
+function BotanicalPlate({ plate, number, eager = false }: { plate: Plate; number: string; eager?: boolean }) {
+  return <figure className="min-w-0 border border-current/25">
+    <div className="overflow-hidden bg-[#101512]">
+      <Image src={plate.src} alt={plate.alt} width={plate.width} height={plate.height} unoptimized loading={eager ? "eager" : "lazy"} className="mx-auto block h-auto max-h-[38rem] w-full object-contain" />
+    </div>
+    <figcaption className="space-y-2 p-4 text-xs leading-relaxed">
+      <p className="font-semibold uppercase tracking-widest">Cannagraph archival plate {number}</p>
+      <p>{plate.credit}</p>
+      <p>{plate.context}</p>
+      <a href={plate.source} className="underline underline-offset-4" target="_blank" rel="noreferrer">Original image and rights record ↗</a>
+    </figcaption>
+  </figure>;
+}
 const rooms = [
   { id: "encyclopedia", label: "The Encyclopedia", note: "Cultivar identities and documented histories" },
   { id: "atlas", label: "The Genetic Atlas", note: "Explicit relationships, not inferred ancestry" },
@@ -38,7 +82,6 @@ export default async function EditorialPage() {
   const statusCopy = featuredUnavailable ? "The archive could not be reached. Retry later; this does not mean evidence is absent." : "No published evidence is available for this section yet.";
   const archiveHref = record ? entityHref(record.entity) : "/search?q=CNG-CUL-00000003";
   const year = record?.cultivar?.year_introduced;
-  const photoNotice = "No authenticated photograph has been approved for this prototype. No synthetic specimen is shown.";
 
   return (
     <div className="bg-[#f1e9d7] text-[#1b251f]">
@@ -50,14 +93,11 @@ export default async function EditorialPage() {
             <p className="mt-6 max-w-xl text-base leading-8 text-[#d2d9cd] sm:text-lg">An independent botanical encyclopedia of cannabis genetics, history, people and evidence. Read the story. Trace the source. Preserve what might otherwise disappear.</p>
             <div className="mt-8 flex flex-wrap gap-3"><a href="#encyclopedia" className={action}>Open volume 01</a><Link href="/search" className={action + " text-[#c9ac70]"}>Search the archive</Link></div>
           </div>
-          <figure className="relative flex min-h-80 flex-col justify-between border border-[#c9ac70]/50 bg-[#20372b] p-6 sm:p-9">
-            <figcaption className={kicker + " text-[#e2c68b]"}>Featured plate / 001</figcaption>
-            <div className="py-10">
-              <p className="font-serif text-5xl italic sm:text-6xl">Super<br/>Silver<br/>Haze</p>
-              <p className="mt-5 max-w-sm text-sm leading-6 text-[#e0e7dc]">{photoNotice}</p>
-            </div>
-            <p className="border-t border-[#c9ac70]/40 pt-4 font-mono text-xs text-[#e2c68b]">{featuredId} / photograph pending</p>
-          </figure>
+          <div className="space-y-3">
+            <p className={kicker + " text-[#e2c68b]"}>Featured specimen / Super Silver Haze</p>
+            <BotanicalPlate plate={plates.flower} number="001" eager />
+            <a href="#reader" className="inline-block text-sm text-[#e2c68b] underline underline-offset-4">Read the cultivar record ↗</a>
+          </div>
         </div>
       </section>
 
@@ -117,11 +157,18 @@ export default async function EditorialPage() {
           <p className={kicker + " text-[#345542]"}>03 / The Heritage Archive</p><h2 className={heading}>A chronology in evidence</h2>
           <ol className="mt-8 border-l-2 border-[#9a8050] pl-6"><li><p className="font-serif text-4xl">{year ?? "Date unresolved"}</p><p className="mt-3 font-medium">{title} — introduction year</p><p className="mt-2 text-sm">{year == null ? statusCopy : "Year recorded in the canonical cultivar field; consult linked evidence before treating it as settled history."}</p><a href="#library" className="mt-3 inline-block underline">Inspect source records</a></li></ol>
           <p className="mt-6 text-sm">Timeline preview only. Decade, region and breeding-movement collections require reviewed historical records.</p>
+          <div className="mt-10 grid items-start gap-8 md:grid-cols-2">
+            <BotanicalPlate plate={plates.heritage} number="003" />
+            <div className="pt-4"><p className={kicker + " text-[#345542]"}>From the historical collection / 1887</p><h3 className="mt-4 font-serif text-3xl italic">Cannabis sativa L.</h3><p className="mt-4 leading-7">Historical botanical illustrations provide context for the long tradition of documenting the plant. This plate is presented as an archival illustration, not as evidence of a specific modern cultivar or its ancestry.</p></div>
+          </div>
         </section>
 
         <section id="microscope" className={section + " bg-[#faf5e9]"}>
           <p className={kicker + " text-[#345542]"}>04 / Under the Microscope</p><h2 className={heading}>The botanical plates</h2>
-          <figure className="mt-7 border border-dashed border-[#a99d81] p-10"><p className="font-serif text-3xl italic">Plate reserved</p><figcaption className="mt-4 max-w-xl leading-7">{photoNotice} Future plates require specimen identity, photographer attribution, rights and provenance.</figcaption></figure>
+          <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <BotanicalPlate plate={plates.trichomes} number="002" />
+            <div className="pt-4"><p className={kicker + " text-[#345542]"}>Microscopy / archival specimen</p><h3 className="mt-4 font-serif text-3xl">A closer look at glandular trichomes</h3><p className="mt-4 leading-7">A real historical microscope photograph, reproduced without generative alteration. Its descriptive caption and credit remain attached to the image.</p></div>
+          </div>
         </section>
         <section id="people" className={section}>
           <p className={kicker + " text-[#345542]"}>05 / The People Behind the Plant</p><h2 className={heading}>The names worth preserving</h2>
