@@ -691,6 +691,24 @@ export type Database = {
           },
         ]
       }
+      publication_manifests: {
+        Row: { id: string; proposal_id: string; version: number; snapshot: Json; snapshot_hash: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      publication_manifest_items: {
+        Row: { manifest_id: string; evidence_id: string; evidence_role: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      publication_claim_decisions: {
+        Row: { id: string; manifest_id: string; evidence_id: string; reviewer_id: string; request_id: string; decision: string; source_check: string; source_note: string; conflict_disclosure: string; created_at: string }
+        Insert: { manifest_id: string; evidence_id: string; request_id: string; decision: string; source_check: string; source_note: string; conflict_disclosure?: string }
+        Update: never
+        Relationships: []
+      }
       heritage_objects: {
         Row: {
           id: string
