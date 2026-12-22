@@ -109,6 +109,33 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   ]);
   if (failed || countResult.error || identityResult.error || jobsResult.error) return <main className="mx-auto max-w-3xl px-5 py-16"><h1 className="font-serif text-4xl">Editorial access not enabled</h1><p className="mt-4">Your account is recognized, but the read-only database policy is not available. No candidate results are displayed. Contact the archive administrator.</p><form action={signOut} className="mt-6"><button className={btn}>Sign out</button></form></main>;
 
+  // Research triage is derived from staging rows after authorization, never from public fixtures.
+  const stagedEntities = new Map<string,Candidate>();
+  const stagedSources = new Set<string>();
+  for (const row of all) {
+    if (row.status !== "pending") continue;
+    if (row.candidate_type === "entity") {
+      const id=read(row,"entity_id");
+      if (id && !stagedEntities.has(id)) stagedEntities.set(id,row);
+    }
+    if (row.candidate_type === "source") {
+      const id=read(row,"source_id");
+      if(id) stagedSources.add(id);
+    }
+  }
+  const priorityGroups = new Map<string,{entity:Candidate; claims:Candidate[]; sources:Set<string>}>();
+  const priorityClaims=all.filter(c=>c.status==="pending"&&c.candidate_type==="claim"&&["strongly_supported","verified_primary"].includes(labelOf(c)));
+  let linkedPriority=0;
+  for(const claim of priorityClaims) {
+    const id=read(claim,"subject_entity_id");
+    const source=read(claim,"source_id");
+    const entity=stagedEntities.get(id);
+    if(!entity||!stagedSources.has(source)) continue;
+    linkedPriority++;
+    const group=priorityGroups.get(id)??{entity,claims:[],sources:new Set<string>()};
+    group.claims.push(claim);group.sources.add(source);priorityGroups.set(id,group);
+  }
+  const rankedGroups=[...priorityGroups.values()].sort((a,b)=>b.claims.length-a.claims.length||nameOf(a.entity).localeCompare(nameOf(b.entity)));
   const q = param("q").slice(0,120);
   const type = types.find(t=>t===param("type")) ?? "";
   const status = states.find(t=>t===param("status")) ?? "";
@@ -138,6 +165,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-8 sm:px-10">
       <section aria-label="Inventory" className="grid grid-cols-2 gap-3 lg:grid-cols-6"><div className="border p-4"><p className="text-xs uppercase">Loaded / total</p><p className="mt-2 text-2xl font-semibold">{all.length} / {countResult.count??"?"}</p></div>{counts.map(([t,n])=><div className="border p-4" key={t}><p className="text-xs uppercase">Pending {t}</p><p className="mt-2 text-2xl font-semibold">{n}</p></div>)}</section>
       {(countResult.count??0)>all.length && <p role="status" className="border p-4 text-sm">Bounded inventory: only the first {cap} records are inspected. Counts and filters refer to loaded rows.</p>}
+      <section className="border border-[#a99d81] bg-[#faf5e9] p-5" aria-label="Intelligent research triage"><p className="text-xs uppercase tracking-widest">Research triage · Read only</p><h2 className="mt-2 font-serif text-3xl">Priority review groups</h2><p className="mt-3 text-sm">{linkedPriority} of {priorityClaims.length} previously primary or strongly supported claims match staged entity and source IDs across {rankedGroups.length} subjects in the loaded inventory. Original labels are not fresh verification; source IDs do not establish independence. Rank is by linked claim count, not certainty.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rankedGroups.slice(0,12).map(g=><Link key={g.entity.id} href={"/editorial-review?id="+encodeURIComponent(g.entity.id)+"#inspect"} className="border p-3 hover:underline"><p className="font-serif text-lg break-words">{nameOf(g.entity)}</p><p className="mt-1 text-sm">{g.claims.length} priority claims · {g.sources.size} source IDs</p><p className="mt-1 text-xs">Evidence and identity review required</p></Link>)}</div><details className="mt-4 border p-3"><summary className="cursor-pointer font-semibold">All priority groups ({rankedGroups.length})</summary><ul className="mt-3 space-y-2">{rankedGroups.map(g=><li key={g.entity.id}><Link className="break-words underline" href={"/editorial-review?id="+encodeURIComponent(g.entity.id)+"#inspect"}>{nameOf(g.entity)} — {g.claims.length} linked priority claims</Link></li>)}</ul></details><p className="mt-3 text-sm">Conflicting accounts and unsupported claims remain in the candidate inbox. No approvals or research jobs are created by this ranking.</p></section>
       {param("reviewError")==="1"&&<p role="alert" className="border p-4">Review not saved. Check the selected pending candidates, note and confirmation, or retry after signing in.</p>}
       {receipt?.data?.length ? <p role="status" className="border p-4">Saved {receipt.data.length} editorial recommendation(s). Research and publication states unchanged.</p> : null}
       {!ledgerOk&&<p role="alert" className="border p-4">Review ledger unavailable. Candidate inspection remains available; saving decisions is disabled.</p>}
