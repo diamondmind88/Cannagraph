@@ -16,7 +16,7 @@ function Inline({value}:{value:string}) {
  const parts=[];let last=0;
  for(const m of value.matchAll(pattern)){
   const index=m.index??0; if(index>last)parts.push(value.slice(last,index));
-  if(m[1]){const url=safeLink(m[2]);parts.push(url?<a key={index} href={url} target="_blank" rel="noopener noreferrer" className="underline decoration-[#9a8050] underline-offset-4">{m[1]}</a>:m[1]);}
+  if(m[1]){const url=safeLink(m[2]??"");parts.push(url?<a key={index} href={url} target="_blank" rel="noopener noreferrer" className="underline decoration-[#9a8050] underline-offset-4">{m[1]}</a>:m[1]);}
   else if(m[3])parts.push(<strong key={index}>{m[3]}</strong>);
   else if(m[4])parts.push(<code key={index} className="break-all text-xs">{m[4]}</code>);
   last=index+m[0].length;
