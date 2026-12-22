@@ -475,6 +475,38 @@ export type Database = {
         }
         Relationships: []
       }
+      editorial_review_decisions: {
+        Row: {
+          id: string
+          candidate_id: string
+          reviewer_id: string
+          batch_id: string
+          decision: string
+          note: string
+          candidate_fingerprint: string
+          created_at: string
+        }
+        Insert: {
+          candidate_id: string
+          batch_id: string
+          decision: string
+          note: string
+          id?: string
+          reviewer_id?: string
+          candidate_fingerprint?: string
+          created_at?: string
+        }
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: "editorial_review_decisions_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "discovery_candidates"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       entity_merges: {
         Row: {
           approved_by: string
