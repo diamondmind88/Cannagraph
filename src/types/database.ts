@@ -691,6 +691,58 @@ export type Database = {
           },
         ]
       }
+      heritage_objects: {
+        Row: {
+          id: string
+          object_key: string
+          object_type: string
+          title: string
+          institution: string | null
+          institutional_identifier: string | null
+          object_date_text: string | null
+          identity_boundary: string
+          origin_candidate_id: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      heritage_proposals: {
+        Row: {
+          id: string
+          proposal_key: string
+          title: string
+          collection: string
+          subject_candidate_id: string
+          subject_fingerprint: string
+          archive_object_id: string | null
+          draft_text: string
+          review_blockers: string
+          review_state: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      heritage_provenance_evidence: {
+        Row: {
+          id: string
+          proposal_id: string
+          claim_candidate_id: string
+          source_candidate_id: string
+          claim_fingerprint: string
+          source_fingerprint: string
+          original_label: string
+          evidence_role: string
+          scope_note: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       identity_candidates: {
         Row: {
           created_at: string
