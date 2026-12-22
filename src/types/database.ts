@@ -697,6 +697,12 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      volume_atlas_accounts: {
+        Row: { id: string; entry_id: string; account_key: string; label: string; evidence_state: string; terms: Json; evidence_note: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       volume_reader_entries: {
         Row: { id: string; edition: string; entry_no: number; chapter: string; title: string; subject_id: string; manuscript: string; manuscript_sha256: string; photo_priority: boolean; created_at: string }
         Insert: never
