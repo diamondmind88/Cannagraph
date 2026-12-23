@@ -17,3 +17,28 @@
 @keyframes drift{from{opacity:.14;transform:translateY(0)}to{opacity:.44;transform:translateY(-15px)}}
 @keyframes reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.ambient,.plant,.pulse,.particle,.grow,.leaf,.bud,.enter{animation:none!important;stroke-dashoffset:0!important;opacity:1;transform:none;}}
+
+/* Genetic Resonance: geometry is an atmospheric navigation effect, never evidence. */
+.geometry{pointer-events:none;}
+.geometryOrbit{transform-origin:180px 238px;animation:resonanceOrbit 38s linear infinite;}
+.geometryRest{opacity:.25;transition:opacity .4s ease;}
+.resonance{transform-origin:180px 238px;animation:resonanceBreath 2.6s cubic-bezier(.33,.1,.2,1) both;}
+.resonanceLine{stroke-dasharray:1;stroke-dashoffset:1;animation:resonanceDraw 1.55s cubic-bezier(.22,.6,.25,1) both;}
+.resonanceHalo{transform-origin:180px 238px;animation:resonanceHalo 2.6s ease-in-out both;}
+.stablePlant{transform-origin:180px 460px;animation:sway 11s ease-in-out infinite alternate;}
+.stablePlant .leaf,.stablePlant .grow,.stablePlant .bud{animation:none;stroke-dashoffset:0;opacity:1;transform:none;}
+.relationshipEnter{animation:relationshipReveal 1.3s cubic-bezier(.2,.5,.25,1) .65s both;}
+.resonanceCopy{animation:relationshipReveal .85s ease-out .25s both;}
+@keyframes resonanceOrbit{to{transform:rotate(360deg)}}
+@keyframes resonanceBreath{0%{opacity:0;transform:scale(.82) rotate(-9deg)}28%{opacity:.78}50%{opacity:.75;transform:scale(1.04) rotate(0deg)}100%{opacity:0;transform:scale(1.1) rotate(7deg)}}
+@keyframes resonanceDraw{to{stroke-dashoffset:0}}
+@keyframes resonanceHalo{0%,100%{opacity:0;transform:scale(.9)}42%{opacity:.38;transform:scale(1.05)}}
+@keyframes relationshipReveal{from{opacity:0}to{opacity:1}}
+.paused .geometryOrbit,.paused .stablePlant{animation-play-state:paused;}
+.paused .resonance,.paused .resonanceHalo,.paused .resonanceLine{animation:none;opacity:0;}
+.paused .relationshipEnter,.paused .resonanceCopy{animation:none;opacity:1;}
+@media(prefers-reduced-motion:reduce){
+ .geometryOrbit,.stablePlant,.resonance,.resonanceHalo,.resonanceLine,.relationshipEnter,.resonanceCopy{animation:none!important;transform:none;}
+ .resonance,.resonanceHalo,.resonanceLine{opacity:0!important;}
+ .relationshipEnter,.resonanceCopy{opacity:1!important;}
+}
