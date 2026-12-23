@@ -1,0 +1,46 @@
+.shell{--gold:#d7b77c;--night:#101512;--cream:#f1e9d7;--forest:#20372b;min-height:100vh;isolation:isolate;}
+.bar{position:relative;z-index:3;background:linear-gradient(115deg,#0c1511,#17271f 60%,#171522);color:var(--cream);border-bottom:1px solid #685b43;padding:17px clamp(16px,4vw,48px) 0}
+.barInner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1200px;margin:auto}
+.wordmark{font:500 clamp(21px,3vw,30px)/1.1 Georgia,serif;letter-spacing:.15em;color:var(--gold)}
+.wordmark span{display:block;font:11px/1.5 system-ui,sans-serif;letter-spacing:.08em;color:#d8d5c8;margin-top:5px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}
+.controls button,.filmCopy button,.closeFilm{border:1px solid #9c895e;border-radius:6px;background:#17241d;color:#f1e9d7;padding:10px 14px;cursor:pointer;min-height:44px}
+.controls button[aria-pressed=true]{background:#4c4832}
+.volume{display:flex;gap:8px;align-items:center;color:#e8dfcd}.volume input{width:76px;accent-color:var(--gold)}
+.nav{display:flex;max-width:1200px;margin:14px auto 0;gap:5px;overflow-x:auto;scrollbar-width:thin}
+.nav a{white-space:nowrap;font-size:13px;padding:12px 13px;border-bottom:2px solid transparent;color:#d5d0c0}
+.nav a[aria-current=page]{color:var(--gold);border-color:var(--gold)}
+.notice{font-size:12px;padding:8px 0;max-width:1200px;margin:auto}
+.routeGlow{position:fixed;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse,#aa8a4629,transparent 65%);color:#d6bc80;animation:veil 1.6s ease-out both}
+.routeGlow .geometry{width:min(72vw,550px);height:auto;animation:orbit 1.6s ease-out both}
+.geometry{display:block;width:100%;height:100%}
+.entrance{background:radial-gradient(ellipse at 75% 15%,#26342c,#101512 55%,#111018);color:#f1e9d7;padding:clamp(24px,5vw,64px) 18px 60px}
+.entranceInner{max-width:1100px;margin:auto}
+.hero{max-width:760px;margin:0 auto 32px;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#d7b77c}
+.hero h1{font:400 clamp(46px,9vw,90px)/1.03 Georgia,serif;margin:14px 0 20px;letter-spacing:-.045em}
+.hero p:not(.eyebrow){color:#ded9cb;font-size:clamp(15px,2vw,18px);line-height:1.7}
+.film{position:relative;isolation:isolate;min-height:clamp(330px,55vw,530px);overflow:hidden;border:1px solid #766347;border-radius:15px;background:radial-gradient(ellipse at center,#2a4534,#101512 60%,#151322);display:grid;place-items:center}
+.filmGeometry{position:absolute;inset:0;display:grid;place-items:center;color:#c9ac70;opacity:.52;pointer-events:none;z-index:-1}
+.filmGeometry .geometry{width:min(78%,460px);height:auto;animation:slowOrbit 70s linear infinite}
+.filmCopy{padding:30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;background:radial-gradient(ellipse,#101512e8 0%,#101512b8 55%,transparent 78%)}
+.filmCopy p{font-size:10px;letter-spacing:.3em;color:#d7b77c}
+.filmCopy h2{font:400 clamp(28px,5vw,50px)/1.15 Georgia,serif}
+.filmCopy span{font-size:14px;color:#dcd6c8;max-width:340px}
+.filmCopy button{background:#dac18a;color:#151b16;font-weight:600;border:0;margin-top:7px}
+.filmCopy small{font-size:11px;max-width:340px;line-height:1.6;color:#c7c4b6}
+.video{width:100%;max-height:72vh;object-fit:contain;background:#080b09}
+.closeFilm{position:absolute;top:12px;right:12px}
+.exhibits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;margin-top:28px}
+.exhibit{display:block;border:1px solid #756b50;border-radius:10px;background:linear-gradient(135deg,#23392c,#171b1a);padding:24px;min-height:175px;color:#f1e9d7}
+.exhibit:hover{border-color:#e1c287;background:#293d30}
+.exhibit h2{font:400 26px/1.1 Georgia,serif;margin:12px 0}
+.exhibit p{font-size:14px;line-height:1.6;color:#d3d0c4}
+.footnote{font-size:12px;line-height:1.7;color:#c3bda9;margin-top:24px}
+@keyframes veil{0%{opacity:0}25%{opacity:.42}100%{opacity:0}}
+@keyframes orbit{from{transform:scale(.88) rotate(-8deg)}to{transform:scale(1.1) rotate(6deg)}}
+@keyframes slowOrbit{to{transform:rotate(360deg)}}
+.shell[data-cannagraph-motion=off] .routeGlow{display:none}
+.shell[data-cannagraph-motion=off] .filmGeometry .geometry{animation:none}
+@media(prefers-reduced-motion:reduce){.routeGlow{display:none}.filmGeometry .geometry{animation:none}}
+@media(max-width:520px){.barInner{gap:12px}.controls{gap:6px}.controls button{padding:9px}.nav a{padding:10px}.volume input{width:66px}}
