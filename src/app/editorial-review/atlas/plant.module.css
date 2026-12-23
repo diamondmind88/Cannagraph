@@ -42,3 +42,20 @@
  .resonance,.resonanceHalo,.resonanceLine{opacity:0!important;}
  .relationshipEnter,.resonanceCopy{opacity:1!important;}
 }
+
+/* Shared Cannagraph motion preference also applies to the Atlas. */
+:global([data-cannagraph-motion="off"]) .ambient,
+:global([data-cannagraph-motion="off"]) .plant,
+:global([data-cannagraph-motion="off"]) .pulse,
+:global([data-cannagraph-motion="off"]) .particle,
+:global([data-cannagraph-motion="off"]) .grow,
+:global([data-cannagraph-motion="off"]) .leaf,
+:global([data-cannagraph-motion="off"]) .bud,
+:global([data-cannagraph-motion="off"]) .enter,
+:global([data-cannagraph-motion="off"]) .geometryOrbit,
+:global([data-cannagraph-motion="off"]) .stablePlant,
+:global([data-cannagraph-motion="off"]) .relationshipEnter,
+:global([data-cannagraph-motion="off"]) .resonanceCopy{animation:none!important;stroke-dashoffset:0;opacity:1;transform:none;}
+:global([data-cannagraph-motion="off"]) .resonance,
+:global([data-cannagraph-motion="off"]) .resonanceHalo,
+:global([data-cannagraph-motion="off"]) .resonanceLine{animation:none!important;opacity:0;}
