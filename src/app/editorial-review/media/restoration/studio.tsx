@@ -18,12 +18,12 @@ export default function RestorationStudio({assets}:{assets:Asset[]}){
  const [output,setOutput]=useState<{blob:Blob;receipt:string;url:string}|null>(null);
  const canvas=useRef<HTMLCanvasElement>(null);
  const asset=assets.find(a=>a.id===selected);
- useEffect(()=>{if(!original){setOriginalUrl("");return;}const u=URL.createObjectURL(original);setOriginalUrl(u);return()=>URL.revokeObjectURL(u);},[original]);
+ useEffect(()=>()=>{if(originalUrl)URL.revokeObjectURL(originalUrl);},[originalUrl]);
  useEffect(()=>()=>{if(output)URL.revokeObjectURL(output.url);},[output]);
- function reset(){setOriginal(null);setOutput(null);setAllowed(false);setStatus("");}
+ function reset(){setOriginal(null);setOriginalUrl("");setOutput(null);setAllowed(false);setStatus("");}
  async function load(){
   if(!asset||!allowed||busy)return;
-  setBusy(true);setStatus("Checking original file…");setOriginal(null);setOutput(null);
+  setBusy(true);setStatus("Checking original file…");setOriginal(null);setOriginalUrl("");setOutput(null);
   try{
    const res=await fetch("/editorial-review/volume/image/"+asset.id,{cache:"no-store",credentials:"same-origin"});
    if(!res.ok)throw Error("Original not available or current verification failed.");
@@ -31,7 +31,7 @@ export default function RestorationStudio({assets}:{assets:Asset[]}){
    if(await digest(bytes)!==asset.sha256)throw Error("Original fingerprint mismatch.");
    const type=res.headers.get("content-type")??"";
    if(!["image/jpeg","image/png","image/webp"].includes(type))throw Error("Unexpected image type.");
-   setOriginal(new Blob([bytes],{type}));setStatus("Original SHA-256 matched. Adjust settings and create a private restoration proof.");
+   const blob=new Blob([bytes],{type});setOriginal(blob);setOriginalUrl(URL.createObjectURL(blob));setStatus("Original SHA-256 matched. Adjust settings and create a private restoration proof.");
   }catch(e){setStatus(e instanceof Error?e.message:"Original could not be checked.");}finally{setBusy(false);}
  }
  async function restore(){
@@ -59,7 +59,7 @@ export default function RestorationStudio({assets}:{assets:Asset[]}){
  return <div className="space-y-5">
  <section className="border border-[#a99d81] bg-[#faf5e9] p-5"><h2 className="font-serif text-2xl">Choose a cleared source</h2>
  {assets.length===0?<p className="mt-3 text-sm leading-6">No current media verification is eligible for this studio. Finish source, identity, and adaptation-rights review first. No unverified photograph is substituted.</p>:<label className="mt-3 block text-sm">Verified original<select disabled={busy} value={selected} onChange={e=>{setSelected(e.target.value);reset();}} className="mt-2 block w-full border bg-[#f1e9d7] p-3"><option value="">Choose a photo</option>{assets.map(a=><option value={a.id} key={a.id}>{a.title} — {a.photographer}</option>)}</select></label>}
- {asset&&<><p className="mt-3 text-sm">{asset.photographer} · {asset.rightsBasis.replaceAll("_"," ")}</p><p className="mt-2 break-words text-sm">{asset.rightsEvidence}</p><p className="mt-2 break-all font-mono text-xs">{asset.sha256}</p><label className="mt-4 flex gap-3 text-sm leading-6"><input disabled={busy} type="checkbox" checked={allowed} onChange={e=>{setAllowed(e.target.checked);setOriginal(null);setOutput(null);setStatus("");}}/>I checked that this specific asset permits commercial adaptations, and will retain attribution, license, modification notice, and any share-alike obligations. No NoDerivatives or NonCommercial-only material is permitted.</label><button disabled={!allowed||busy} onClick={load} className="mt-4 border bg-[#20372b] px-4 py-3 text-[#f1e9d7] disabled:opacity-50">Load fingerprint-checked original</button></>}
+ {asset&&<><p className="mt-3 text-sm">{asset.photographer} · {asset.rightsBasis.replaceAll("_"," ")}</p><p className="mt-2 break-words text-sm">{asset.rightsEvidence}</p><p className="mt-2 break-all font-mono text-xs">{asset.sha256}</p><label className="mt-4 flex gap-3 text-sm leading-6"><input disabled={busy} type="checkbox" checked={allowed} onChange={e=>{setAllowed(e.target.checked);setOriginal(null);setOriginalUrl("");setOutput(null);setStatus("");}}/>I checked that this specific asset permits commercial adaptations, and will retain attribution, license, modification notice, and any share-alike obligations. No NoDerivatives or NonCommercial-only material is permitted.</label><button disabled={!allowed||busy} onClick={load} className="mt-4 border bg-[#20372b] px-4 py-3 text-[#f1e9d7] disabled:opacity-50">Load fingerprint-checked original</button></>}
  </section>
  <section className="border border-[#a99d81] bg-[#faf5e9] p-5"><h2 className="font-serif text-2xl">Conservative restoration</h2><p className="mt-2 text-sm">No generated pixels, invented trichomes, object removal, recoloring, AI sharpening or upscaling. The draft preserves the whole frame.</p>
  <label className="mt-4 block text-sm">Brightness: {brightness}%<input disabled={busy} className="mt-2 block w-full accent-[#20372b]" type="range" min="90" max="110" step="1" value={brightness} onChange={e=>{setBrightness(Number(e.target.value));invalidate();}}/></label>
