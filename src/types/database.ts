@@ -475,6 +475,38 @@ export type Database = {
         }
         Relationships: []
       }
+      editorial_review_decisions: {
+        Row: {
+          id: string
+          candidate_id: string
+          reviewer_id: string
+          batch_id: string
+          decision: string
+          note: string
+          candidate_fingerprint: string
+          created_at: string
+        }
+        Insert: {
+          candidate_id: string
+          batch_id: string
+          decision: string
+          note: string
+          id?: string
+          reviewer_id?: string
+          candidate_fingerprint?: string
+          created_at?: string
+        }
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: "editorial_review_decisions_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "discovery_candidates"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       entity_merges: {
         Row: {
           approved_by: string
@@ -658,6 +690,112 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      restoration_archive: {
+        Row: { id: string; slot: number; reference_id: string; editor_id: string; original_sha256: string; derivative_sha256: string; original_mime: string; original_bytes: number; derivative_bytes: number; manifest: Json; created_at: string }
+        Insert: { id?: string; slot: number; reference_id: string; original_sha256: string; derivative_sha256: string; original_mime: string; original_bytes: number; derivative_bytes: number; manifest: Json }
+        Update: never
+        Relationships: []
+      }
+      volume_atlas_accounts: {
+        Row: { id: string; entry_id: string; account_key: string; label: string; evidence_state: string; terms: Json; evidence_note: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      volume_reader_entries: {
+        Row: { id: string; edition: string; entry_no: number; chapter: string; title: string; subject_id: string; manuscript: string; manuscript_sha256: string; photo_priority: boolean; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      media_subjects: {
+        Row: { id: string; candidate_id: string | null; entity_id: string | null; title: string; priority: number; research_note: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      media_references: {
+        Row: { id: string; subject_id: string; source_url: string; media_hint: string; creator_hint: string | null; rights_hint: string | null; provenance_note: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      media_verifications: {
+        Row: { id: string; reviewer_id: string; created_at: string; reference_id: string; request_id: string; verdict: string; media_kind: string; asset_url: string; asset_sha256: string; photographer: string; identity_evidence: string; rights_basis: string; rights_evidence: string; source_inspected: boolean; authentic_photo: boolean; exact_identity: boolean; single_cultivar: boolean; note: string }
+        Insert: { reference_id: string; request_id: string; verdict: string; media_kind: string; asset_url: string; asset_sha256: string; photographer: string; identity_evidence: string; rights_basis: string; rights_evidence: string; source_inspected: boolean; authentic_photo: boolean; exact_identity: boolean; single_cultivar: boolean; note: string }
+        Update: never
+        Relationships: []
+      }
+      publication_manifests: {
+        Row: { id: string; proposal_id: string; version: number; snapshot: Json; snapshot_hash: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      publication_manifest_items: {
+        Row: { manifest_id: string; evidence_id: string; evidence_role: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      publication_claim_decisions: {
+        Row: { id: string; manifest_id: string; evidence_id: string; reviewer_id: string; request_id: string; decision: string; source_check: string; source_note: string; conflict_disclosure: string; created_at: string }
+        Insert: { manifest_id: string; evidence_id: string; request_id: string; decision: string; source_check: string; source_note: string; conflict_disclosure?: string }
+        Update: never
+        Relationships: []
+      }
+      heritage_objects: {
+        Row: {
+          id: string
+          object_key: string
+          object_type: string
+          title: string
+          institution: string | null
+          institutional_identifier: string | null
+          object_date_text: string | null
+          identity_boundary: string
+          origin_candidate_id: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      heritage_proposals: {
+        Row: {
+          id: string
+          proposal_key: string
+          title: string
+          collection: string
+          subject_candidate_id: string
+          subject_fingerprint: string
+          archive_object_id: string | null
+          draft_text: string
+          review_blockers: string
+          review_state: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      heritage_provenance_evidence: {
+        Row: {
+          id: string
+          proposal_id: string
+          claim_candidate_id: string
+          source_candidate_id: string
+          claim_fingerprint: string
+          source_fingerprint: string
+          original_label: string
+          evidence_role: string
+          scope_note: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
       }
       identity_candidates: {
         Row: {
@@ -1432,7 +1570,10 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      media_publication_gate: {
+        Row: { subject_id: string; candidate_id: string | null; entity_id: string | null; title: string; priority: number; reference_count: number; flower_verified: boolean; resin_verified: boolean; media_gate_passed: boolean }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

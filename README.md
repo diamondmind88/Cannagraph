@@ -23,6 +23,12 @@ Never expose a Supabase service-role or secret key in `NEXT_PUBLIC_*` variables.
 
 Build a production container with `docker build -t cannagraph .` when Docker is available.
 
+## Private entrance film
+
+Editors can open `/editorial-review/experience` after signing in. To preview the six-second introduction, set `CANNAGRAPH_EXPERIENCE_FILM_URL` in `.env.local` to an approved `https://a.lovart.ai/artifacts/generator/<id>.mp4` URL. The ID accepts letters, digits, underscores and hyphens. Omit query strings and fragments. Leaving it empty keeps the exhibits available without the film.
+
+“Play film only” quiets ambient sound until the film ends or closes. “Play cinematic with sound” enables the soundscape and synchronizes the overture to the player. To check playback, try pausing, seeking, changing speed and muting mid-film. The music should resume at the current frame. Run `npm test -- film-playback` for the timing and playback tests.
+
 ## Build discipline
 
 Implement one numbered slice from the master handoff at a time. Every accepted slice must pass typecheck, lint, tests, production build, and its applicable acceptance gates before expansion.
