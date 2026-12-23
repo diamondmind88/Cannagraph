@@ -42,7 +42,7 @@ async function signIn(form: FormData) {
     if (data.session) await supabase.auth.signOut({ scope: "local" });
     redirect("/editorial-review?error=login");
   }
-  redirect("/editorial-review");
+  redirect("/editorial-review/experience");
 }
 async function signOut() {
   "use server";
