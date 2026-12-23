@@ -27,7 +27,7 @@ function createSound():Sound{
  const context=new AudioContext(),master=context.createGain(),pad=context.createGain(),air=context.createGain(),room=context.createConvolver(),wet=context.createGain(),filmGain=context.createGain();
  master.gain.value=0;pad.gain.value=.18;air.gain.value=.025;wet.gain.value=.23;filmGain.gain.value=0;
  const impulse=noise(context,2.8,2);
- for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<data.length;i++)data[i]*=Math.pow(1-i/data.length,3.4);}
+ for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<data.length;i++)data[i]=(data[i]??0)*Math.pow(1-i/data.length,3.4);}
  room.buffer=impulse;room.connect(wet);wet.connect(master);
  pad.connect(master);pad.connect(room);air.connect(master);air.connect(room);filmGain.connect(master);filmGain.connect(room);master.connect(context.destination);
  const voices=[110,164.81,220,261.63,329.63,440].map((frequency,i)=>{
@@ -86,7 +86,7 @@ export default function ExperienceShell({children}:{children:ReactNode}){
  },[enabled]);
  async function toggle(){
   if(starting.current)return;
-  if(enabled){const s=audio.current;if(s){s.master.gain.setTargetAtTime(0,s.context.currentTime,.035);void s.context.suspend().catch(()=>{});}setEnabled(false);return;}
+  if(enabled){const s=audio.current;if(s){filmCue(s,false);s.master.gain.setTargetAtTime(0,s.context.currentTime,.035);void s.context.suspend().catch(()=>{});}setEnabled(false);return;}
   starting.current=true;
   try{
    const s=audio.current??createSound();audio.current=s;await s.context.resume();
@@ -96,7 +96,7 @@ export default function ExperienceShell({children}:{children:ReactNode}){
   finally{starting.current=false;}
  }
  function changeVolume(value:number){level.current=value;setVolume(value);const s=audio.current;if(s&&enabled)s.master.gain.setTargetAtTime(value/100*.28,s.context.currentTime,.08);}
- const handleFilm=useCallback((playing:boolean)=>{filmPlaying.current=playing;const s=audio.current;if(s&&s.context.state==="running")filmCue(s,playing);},[]);
+ const handleFilm=useCallback((playing:boolean)=>{filmPlaying.current=playing;const s=audio.current;if(s&&(!playing||s.context.state==="running"))filmCue(s,playing);},[]);
  return <FilmSound.Provider value={handleFilm}><div className={styles.shell} data-cannagraph-motion={motion?"on":"off"}>
  <header className={styles.bar}>
  <div className={styles.barInner}><Link className={styles.wordmark} href="/editorial-review/experience">CANNAGRAPH<span>Living cannabis encyclopedia</span></Link>
