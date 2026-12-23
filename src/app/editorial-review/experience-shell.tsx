@@ -12,32 +12,26 @@ const destinations=[
  {href:"/editorial-review/media",label:"Media"},
  {href:"/editorial-review",label:"Editorial office"},
 ];
-type Sound={context:AudioContext;master:GainNode;pad:GainNode;air:GainNode;voices:OscillatorNode[];room:ConvolverNode;film:OscillatorNode[];filmGain:GainNode};
+type Sound={context:AudioContext;master:GainNode;pad:GainNode;voices:OscillatorNode[];room:GainNode;film:OscillatorNode[];filmGain:GainNode};
 const FilmSound=createContext<{cue:(playing:boolean)=>void;enable:()=>void}>({cue:()=>{},enable:()=>{}});
-function noise(context:AudioContext,seconds:number,channels=1){
- const frames=Math.ceil(context.sampleRate*seconds),buffer=context.createBuffer(channels,frames,context.sampleRate);
- let state=21723;
- for(let channel=0;channel<channels;channel++){
-  const data=buffer.getChannelData(channel);
-  for(let i=0;i<frames;i++){state=(Math.imul(state,1664525)+1013904223)>>>0;data[i]=state/4294967296*2-1;}
- }
- return buffer;
-}
 function createSound():Sound{
- const context=new AudioContext(),master=context.createGain(),pad=context.createGain(),air=context.createGain(),room=context.createConvolver(),wet=context.createGain(),filmGain=context.createGain();
- master.gain.value=0;pad.gain.value=.48;air.gain.value=.04;wet.gain.value=.26;filmGain.gain.value=0;
- const impulse=noise(context,2.8,2);
- for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<data.length;i++)data[i]=(data[i]??0)*Math.pow(1-i/data.length,3.4);}
- room.buffer=impulse;room.connect(wet);wet.connect(master);
- pad.connect(master);pad.connect(room);air.connect(master);air.connect(room);filmGain.connect(master);filmGain.connect(room);const limiter=context.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.005;limiter.release.value=.18;master.connect(limiter);limiter.connect(context.destination);
+ const context=new AudioContext(),master=context.createGain(),pad=context.createGain(),room=context.createGain(),wet=context.createGain(),filmGain=context.createGain();
+ master.gain.value=0;pad.gain.value=.48;wet.gain.value=.16;filmGain.gain.value=0;
+ // Clean, deterministic stereo echoes: no random noise buffers or wind source.
+ room.connect(wet);wet.connect(master);
+ for(const [time,position] of [[.17,-.65],[.29,.65]] as const){
+  const delay=context.createDelay(1),feedback=context.createGain(),filter=context.createBiquadFilter(),pan=context.createStereoPanner();
+  delay.delayTime.value=time;feedback.gain.value=.22;filter.type="lowpass";filter.frequency.value=1800;pan.pan.value=position;
+  room.connect(delay);delay.connect(filter);filter.connect(feedback);feedback.connect(delay);filter.connect(pan);pan.connect(wet);
+ }
+ pad.connect(master);pad.connect(room);filmGain.connect(master);filmGain.connect(room);const limiter=context.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.005;limiter.release.value=.18;master.connect(limiter);limiter.connect(context.destination);
  const voices=[110,164.81,220,261.63,329.63,440].map((frequency,i)=>{
   const osc=context.createOscillator(),voice=context.createGain(),pan=context.createStereoPanner();
-  osc.type=i===1?"triangle":"sine";osc.frequency.value=frequency;osc.detune.value=[-3,2,4,-4,1,-2][i]??0;voice.gain.value=[.17,.09,.10,.08,.035,.018][i]??.02;pan.pan.value=[0,-.45,.45,-.3,.3,0][i]??0;
+  osc.type="sine";osc.frequency.value=frequency;osc.detune.value=[-3,2,4,-4,1,-2][i]??0;voice.gain.value=[.17,.09,.10,.08,.035,.018][i]??.02;pan.pan.value=[0,-.45,.45,-.3,.3,0][i]??0;
   osc.connect(voice);voice.connect(pan);pan.connect(pad);osc.start();return osc;
  });
  const lfo=context.createOscillator(),depth=context.createGain();lfo.frequency.value=.075;depth.gain.value=.035;lfo.connect(depth);depth.connect(pad.gain);lfo.start();
- const wind=context.createBufferSource(),filter=context.createBiquadFilter();wind.buffer=noise(context,4);wind.loop=true;filter.type="bandpass";filter.frequency.value=420;filter.Q.value=.65;wind.connect(filter);filter.connect(air);wind.start();
- return {context,master,pad,air,voices,room,film:[],filmGain};
+ return {context,master,pad,voices,room,film:[],filmGain};
 }
 function soundScene(sound:Sound,path:string){
  const now=sound.context.currentTime;
@@ -45,7 +39,6 @@ function soundScene(sound:Sound,path:string){
  const notes=reading?[110,164.81,220,261.63,329.63,440]:atlas?[130.81,196,261.63,329.63,392,523.25]:heritage?[98,146.83,196,246.94,293.66,392]:[110,164.81,220,277.18,329.63,440];
  sound.voices.forEach((v,i)=>v.frequency.setTargetAtTime(notes[i]??220,now,1.4));
  sound.pad.gain.setTargetAtTime(reading?.32:.48,now,1.2);
- sound.air.gain.setTargetAtTime(reading?.02:.04,now,1.2);
 }
 function tone(sound:Sound,frequency:number,start:number,length:number,peak:number,destination:AudioNode=sound.master){
  const {context}=sound,osc=context.createOscillator(),gain=context.createGain();
